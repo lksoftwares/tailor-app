@@ -143,13 +143,17 @@ exports.saveOrderTxnImages = async (orderId, files) => {
             const newFileName = `${orderId}_${Date.now()}${ext}`;
             console.log('new file name is save: ', newFileName)
 
+            // const newPath = path.join(
+            //     __dirname,
+            //     config.DIRECTORY_PATH,
+            //     `orderTxn${process.env.FIN_YEAR}`,
+            //     newFileName
+            // );
+
             const newPath = path.join(
-                __dirname,
-                config.DIRECTORY_PATH,
-                `orderTxn${process.env.FIN_YEAR}`,
+                path.dirname(file.filepath),
                 newFileName
             );
-
             console.log('mew pathh', newPath)
 
             fs.renameSync(file.filepath, newPath);
@@ -174,15 +178,15 @@ exports.updateOrderTxnImages = async (orderId, fields, files) => {
     console.log('inside update order img')
     console.log('files', files)
 
-   let removedImages = [];
+    let removedImages = [];
 
-if (fields.removedImages) {
-  try {
-    removedImages = JSON.parse(fields.removedImages);
-  } catch (e) {
-    removedImages = [];
-  }
-}
+    if (fields.removedImages) {
+        try {
+            removedImages = JSON.parse(fields.removedImages);
+        } catch (e) {
+            removedImages = [];
+        }
+    }
 
     console.log('removed imgs', removedImages)
 
@@ -197,8 +201,9 @@ if (fields.removedImages) {
         console.log('filename:', fileName)
 
         const imgPath = path.join(
-            __dirname,
-            `${config.DIRECTORY_PATH}/orderTxn${process.env.FIN_YEAR}`,
+            process.cwd(),
+            config.DIRECTORY_PATH,
+            `orderTxn${process.env.FIN_YEAR}`,
             fileName
         );
 
@@ -222,7 +227,7 @@ if (fields.removedImages) {
             : [files.image]
         : [];
 
-        console.log('images in updtae', images)
+    console.log('images in updtae', images)
 
     const uploadedImages = [];
 
@@ -233,8 +238,7 @@ if (fields.removedImages) {
 
         console.log('new file name in update', newFileName)
         const newPath = path.join(
-            __dirname,
-            `${config.DIRECTORY_PATH}/orderTxn${process.env.FIN_YEAR}`,
+            path.dirname(file.filepath),
             newFileName
         );
 
@@ -291,13 +295,13 @@ exports.getAllOrdersWithImages = async (req, res) => {
                     as: "images",
                     attributes: ["id", "imageUrl", "createdAt", "updatedAt"]
                 },
-                 {
+                {
                     model: Customers,
                     as: "customer",
-                    attributes: ["customerId", "name", "phoneNo"] 
+                    attributes: ["customerId", "name", "phoneNo"]
                 }
             ],
-             order: [["createdAt", "DESC"]]
+            order: [["createdAt", "DESC"]]
         });
 
         console.log("ORDER with images fetched successfully");

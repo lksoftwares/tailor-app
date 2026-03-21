@@ -162,16 +162,16 @@ function AllOrders() {
                         </button>
                     </div> */}
 
-                    <div className="mb-6 space-y-4">
+                    <div className="mb-6 space-y-4 md:space-y-0 md:flex md:items-center md:gap-4">
 
                         {/* Header */}
-                        <div>
+                        <div className="min-w-[180px]">
                             <h2 className="text-2xl font-semibold text-gray-800">Orders</h2>
                             <p className="text-sm text-gray-500 mt-1">List of all orders</p>
                         </div>
 
                         {/* Search */}
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-1">
                             <FaSearch className="text-gray-400" />
                             <input
                                 type="text"

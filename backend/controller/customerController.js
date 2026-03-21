@@ -1,6 +1,6 @@
 const { Customers } = require("../models/index");
-const { Op } = require('sequelize') ;
-const {saveCustomerImages, updateCustomerImages} = require('./customerImagesController')
+const { Op } = require('sequelize');
+const { saveCustomerImages, updateCustomerImages } = require('./customerImagesController')
 const formidable = require('formidable')
 const path = require('path')
 const fs = require('fs')
@@ -19,53 +19,14 @@ exports.getAllCustomers = async (req, res) => {
   }
 };
 
-// exports.createCustomer = async (req, res) => {
-//   const { name, phoneNo, address, imageId } = req.body;
-
-//   try {
-
-//     const existingCustomer = await Customers.findOne({
-//       where: {
-//         name: name,
-//         phoneNo: phoneNo
-//       }
-//     });
-
-//     if (existingCustomer) {
-//       return res.status(400).json({
-//         message: "Customer with same name and phone number already exists"
-//       });
-//     }
-
-//     const customer = await Customers.create({
-//       name,
-//       phoneNo,
-//       address,
-//       imageId
-//     });
-
-//     console.log("customer created successfully");
-
-//     res.status(201).json({
-//       message: "Customer created successfully",
-//       data: customer
-//     });
-
-//   } catch (err) {
-//     console.error("Error creating customer:", err);
-
-//     res.status(500).json({
-//       error: err.message
-//     });
-//   }
-// };
-
 exports.createCustomer = async (req, res) => {
 
   console.log('helllloooo')
- const customerDir = path.join(__dirname, `${config.DIRECTORY_PATH}/customer`);
 
- 
+  const basePath = process.cwd();
+  const customerDir = path.join(basePath, config.IMAGE_PATH, "customer");
+
+
   if (!fs.existsSync(customerDir)) {
     fs.mkdirSync(customerDir, { recursive: true });
   }
@@ -75,7 +36,6 @@ exports.createCustomer = async (req, res) => {
     uploadDir: customerDir,
     keepExtensions: true
   });
-  
 
   form.parse(req, async (err, fields, files) => {
 
@@ -85,7 +45,7 @@ exports.createCustomer = async (req, res) => {
       return res.status(500).json({ error: err.message });
     }
 
-     const userId = req.user?.id;
+    const userId = req.user?.id;
 
     const name = Array.isArray(fields.name) ? fields.name[0] : fields.name;
     const phoneNo = Array.isArray(fields.phoneNo) ? fields.phoneNo[0] : fields.phoneNo;
@@ -129,59 +89,18 @@ exports.createCustomer = async (req, res) => {
   });
 };
 
-// exports.updateCustomer = async (req, res) => {
-//   const { id } = req.params; 
-//   const { name, phoneNo, address, imageId } = req.body;
-
-//   try {
-   
-//     const existingCustomer = await Customers.findOne({
-//       where: {
-//         name: name,
-//         phoneNo: phoneNo,
-//         customerId: { [Op.ne]: id } 
-//       }
-//     });
-
-//     if (existingCustomer) {
-//       return res.status(400).json({
-//         message: "Customer with same name and phone number already exists"
-//       });
-//     }
-    
-//     const [updatedRows] = await Customers.update(
-//       { name, phoneNo, address, imageId },
-//       { where: { customerId: id } }
-//     );
-
-//     if (updatedRows === 0) {
-//       return res.status(404).json({ message: "Customer not found" });
-//     }
-
-//     console.log("Customer updated successfully");
-
-//     const updatedCustomer = await Customers.findByPk(id);
-
-//     res.status(200).json({
-//       message: "Customer updated successfully",
-//       data: updatedCustomer
-//     });
-
-//   } catch (err) {
-//     console.error("Error updating customer:", err);
-//     res.status(500).json({ error: err.message });
-//   }
-// };
-
 exports.updateCustomer = async (req, res) => {
 
   console.log('inside update controller')
-
+  
   const { id } = req.params;
+
+  const basePath = process.cwd();
+  const customerDir = path.join(basePath, config.IMAGE_PATH, "customer");
 
   const form = new formidable.IncomingForm({
     multiples: true,
-    uploadDir: path.join(__dirname, "../uploads"),
+    uploadDir: customerDir,
     keepExtensions: true
   });
 
@@ -206,7 +125,7 @@ exports.updateCustomer = async (req, res) => {
           customerId: { [Op.ne]: id }
         }
       });
-console.log('1')
+      console.log('1')
       if (existingCustomer) {
         return res.status(400).json({
           message: "Customer with same name and phone number already exists"

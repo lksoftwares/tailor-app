@@ -6,7 +6,8 @@ const Sequelize = require('sequelize');
 const process = require('process');
 const basename = path.basename(__filename);
 const env = process.env.NODE_ENV || 'development';
-const config = require(__dirname + '/../config/config.js')[env];
+// const config = require(__dirname + '/../config/config.js')[env];
+const config = require(path.resolve(process.cwd(), "config/config.js"))[env];
 const db = {};
 
 let sequelize;
@@ -16,22 +17,35 @@ if (config.use_env_variable) {
   sequelize = new Sequelize(config.database, config.username, config.password, config);
 }
 
-fs
-  .readdirSync(__dirname)
+let modelsPath;
+
+
+if (__dirname.includes("models")) {
+  modelsPath = __dirname;
+} else {
+  modelsPath = path.join(__dirname, "models");
+}
+
+// const modelsPath = path.join(__dirname, "models");
+
+fs.readdirSync(modelsPath)
   .filter(file => {
     return (
       file.indexOf('.') !== 0 &&
-      file !== basename &&
-      file.slice(-3) === '.js' &&
-      file.indexOf('.test.js') === -1
+      file !== 'index.js' &&
+      file.endsWith('.js')
     );
   })
   .forEach(file => {
-    const model = require(path.join(__dirname, file));
-//     const modelModule = require(path.join(__dirname, file));
-// const modelFn = modelModule.default || modelModule;
+    const modelModule = require(path.join(modelsPath, file));
+    const modelFactory = modelModule.default || modelModule;
 
-// const model = modelFn(sequelize, Sequelize.DataTypes);
+    if (typeof modelFactory !== "function") {
+      console.warn(`Skipping file ${file}, not a model`);
+      return;
+    }
+
+    const model = modelFactory(sequelize, Sequelize.DataTypes);
     db[model.name] = model;
   });
 
@@ -40,6 +54,8 @@ Object.keys(db).forEach(modelName => {
     db[modelName].associate(db);
   }
 });
+
+console.log("Loaded models:", Object.keys(db));
 
 db.sequelize = sequelize;
 db.Sequelize = Sequelize;

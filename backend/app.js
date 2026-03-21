@@ -22,6 +22,7 @@ const customerImagesRoutes = require('./router/customerImagesRoutes')
 const menuRoutes = require('./router/menuRoutes')
 const orderRoutes = require('./router/orderRoutes')
 const orderImagesRoutes = require('./router/orderImagesRoutes')
+const backupRestoreRoutes = require('./router/backupRestoreRoutes')
 
 app.use('/', userRoutes)
 app.use('/', roleRoutes)
@@ -30,6 +31,7 @@ app.use('/', customerImagesRoutes)
 app.use('/', menuRoutes)
 app.use('/', orderRoutes)
 app.use('/', orderImagesRoutes)
+app.use('/', backupRestoreRoutes)
 
 app.listen(PORT, () => {
     console.log(`servr started on port ${PORT}`)

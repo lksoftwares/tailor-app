@@ -97,7 +97,13 @@ exports.createOrder = async (req, res) => {
 //     keepExtensions: true
 //   });
 
-   const orderDir = path.join(__dirname, `${config.DIRECTORY_PATH}/orderTxn${process.env.FIN_YEAR}`);
+  //  const orderDir = path.join(__dirname, `${config.DIRECTORY_PATH}/orderTxn${process.env.FIN_YEAR}`);
+
+  const orderDir = path.join(
+  process.cwd(),
+  config.DIRECTORY_PATH,
+  `orderTxn${process.env.FIN_YEAR}`
+);
 
    console.log('orderDir', orderDir)
  
@@ -218,9 +224,15 @@ exports.updateOrder = async (req, res) => {
 
     const { id } = req.params;
 
+    const orderDir = path.join(
+  process.cwd(),
+  config.DIRECTORY_PATH,
+  `orderTxn${process.env.FIN_YEAR}`
+);
+
     const form = new formidable.IncomingForm({
         multiples: true,
-        uploadDir: path.join(__dirname, config.DIRECTORY_PATH, `orderTxn${process.env.FIN_YEAR}`),
+        uploadDir:orderDir,
         keepExtensions: true
     });
 
